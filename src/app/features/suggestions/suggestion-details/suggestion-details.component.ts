@@ -1,51 +1,35 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component } from '@angular/core';
 import { Suggestion } from '../../../models/suggestion';
-import { SuggestionService } from '../../../core/services/suggestion.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-suggestion-details',
   templateUrl: './suggestion-details.component.html',
-  styleUrls: ['./suggestion-details.component.css']
+  styleUrl: './suggestion-details.component.css'
 })
-export class SuggestionDetailsComponent implements OnInit {
-  suggestion!: Suggestion | undefined;
+export class SuggestionDetailsComponent {
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    public suggestionService: SuggestionService
-  ) {}
+id!: number;
+  suggestion!: Suggestion;
 
-  ngOnInit(): void {
-    this.route.params.subscribe(params => {
-      const id = +params['id'];
-      this.suggestion = this.suggestionService.getById(id);
+  suggestions: Suggestion[] = [
+    { id: 1, title: 'Team building', description: '...', category: 'Event', date: new Date(), status: 'acceptee' },
+    { id: 2, title: 'UI Modernisation', description: '...', category: 'Tech', date: new Date(), status: 'en_attente' },
+    { id: 3, title: 'Formation Sécurité', description: '...', category: 'Formation', date: new Date(), status: 'acceptee' }
+  ];
+
+  constructor(private route: ActivatedRoute,
+              private router: Router) {}
+
+  ngOnInit() {
+ this.route.params.subscribe(params => {
+      this.id = Number(params['id']);
     });
+    this.suggestion = this.suggestions.find(s => s.id === this.id)!;
   }
 
-  incrementLikes(): void {
-    if (this.suggestion) {
-      this.suggestionService.incrementLikes(this.suggestion.id);
-    }
-  }
-
-  addToFavorites(): void {
-    if (this.suggestion) {
-      if (!this.suggestionService.isFavorite(this.suggestion.id)) {
-        this.suggestionService.addToFavorites(this.suggestion.id);
-        alert('Suggestion ajoutée aux favoris: ' + this.suggestion.title);
-      } else {
-        alert('Cette suggestion est déjà dans les favoris');
-      }
-    }
-  }
-
-  isFavorite(): boolean {
-    return this.suggestion ? this.suggestionService.isFavorite(this.suggestion.id) : false;
-  }
-
-  goBack(): void {
+  goBack() {
     this.router.navigate(['/suggestions']);
   }
+  
 }
